@@ -9,7 +9,7 @@ export const EVENT_INFO = {
   dateYear: "2026",
   weekday: "Friday",
   time: "6:45 PM",
-  venue: "Ayamkulam",
+  venue: "Cherupa",
   email: "ssfmavoordivision@gmail.com",
   instagramHandle: "ssfmavoordivision",
   instagramUrl: "https://instagram.com/ssfmavoordivision",

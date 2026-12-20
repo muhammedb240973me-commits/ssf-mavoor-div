@@ -28,19 +28,27 @@ export default function PassPage() {
   useEffect(() => {
     if (!id) return;
 
-    supabase
-      .from("delegates")
-      .select("*")
-      .eq("id", id)
-      .maybeSingle()
-      .then(({ data, error: dbErr }) => {
+    const fetchPass = async () => {
+      try {
+        const { data, error: dbErr } = await supabase
+          .from("delegates")
+          .select("*")
+          .eq("id", id)
+          .maybeSingle();
+
         if (dbErr || !data) {
           setError("Digital pass not found.");
         } else {
           setPass(data as Delegate);
         }
-      })
-      .finally(() => setLoading(false));
+      } catch {
+        setError("Failed to load digital pass. Please check your connection.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPass();
   }, [id]);
 
   const handleDownloadTicket = async () => {
