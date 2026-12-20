@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+.font-display {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+}
+
+.font-cooper {
+  font-family: "Cooper Black", "Cooper Std", "Fraunces", Georgia, serif;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+/* Subtle halftone dot grid inspired by the poster canvas */
+.bg-halftone {
+  background-color: #eef2e9;
+  background-image: radial-gradient(rgba(47, 143, 54, 0.14) 1.25px, transparent 1.25px);
+  background-size: 16px 16px;
+}
+
+/* Dual vertical scrolling "Prompting" watermark animations */
+@keyframes marqueeUp {
+  0% {
+    transform: translateY(0%);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes marqueeDown {
+  0% {
+    transform: translateY(-50%);
+  }
+  100% {
+    transform: translateY(0%);
+  }
+}
+
+.animate-marquee-up {
+  animation: marqueeUp 26s linear infinite;
+}
+
+.animate-marquee-down {
+  animation: marqueeDown 26s linear infinite;
+}
+
+/* Gentle organic heartbeat pulse for the centerpiece emblem */
+@keyframes soulPulse {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.03);
+  }
+}
+
+.animate-soul-pulse {
+  animation: soulPulse 4s ease-in-out infinite;
+}
+
+/* Fix mobile black/collapsed video feed in html5-qrcode */
+#qr-reader {
+  border: none !important;
+}
+
+#qr-reader video {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 280px;
+  object-fit: cover !important;
+  border-radius: 0.75rem;
+}
+
+/* Register each Gilroy file you pasted into public/fonts/ */
+@font-face {
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-Heavy.ttf") format("truetype");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-display {
+  font-family: "Gilroy", "Plus Jakarta Sans", system-ui, sans-serif;
+}
