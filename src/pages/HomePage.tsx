@@ -1,9 +1,8 @@
-import React, { useRef, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { EVENT_INFO, SECTORS, DESIGNATIONS } from "../lib/eventData";
 import KineticBackdrop from "../components/KineticBackdrop";
-import PosterArtwork from "../components/PosterArtwork";
 import {
   ArrowDown,
   UserPlus,
@@ -14,6 +13,8 @@ import {
   Mail,
   ArrowRight,
   MapPin,
+  Clock,
+  Calendar,
 } from "lucide-react";
 
 export default function HomePage() {
@@ -41,7 +42,7 @@ export default function HomePage() {
     cardRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleRegister = async (e: React.FormEvent) => {
+  const handleRegister = async (e: FormEvent) => {
     e.preventDefault();
     setFormError("");
     setExistingPassId(null);
@@ -58,7 +59,6 @@ export default function HomePage() {
 
     setSubmitting(true);
     try {
-      // Check if already registered
       const { data: existing } = await supabase
         .from("delegates")
         .select("id, name")
@@ -115,7 +115,7 @@ export default function HomePage() {
     }
   };
 
-  const handleLookup = async (e: React.FormEvent) => {
+  const handleLookup = async (e: FormEvent) => {
     e.preventDefault();
     setLookupError("");
 
@@ -138,7 +138,6 @@ export default function HomePage() {
       if (data?.id) {
         navigate(`/pass/${data.id}`);
       } else {
-        // Prefill mobile and switch to registration form
         setMobile(cleanMobile);
         setActiveTab("register");
         setFormError(
@@ -153,18 +152,18 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-halftone text-[#141A13] relative overflow-x-hidden selection:bg-[#D9EB26] selection:text-[#141A13]">
+    <div className="min-h-screen bg-summit-grid text-[#F4F7F5] relative overflow-x-hidden selection:bg-[#34D399]/30 selection:text-white">
       <KineticBackdrop />
 
-      {/* First Complete Screen Hero (100dvh on mobile) */}
-      <section className="relative z-10 min-h-[100dvh] flex flex-col justify-between px-5 sm:px-8 py-5 max-w-4xl mx-auto">
-        {/* Top Bar */}
-        <header className="flex items-center justify-between">
-          <div className="flex items-baseline gap-1.5 bg-white/75 backdrop-blur-sm border border-[#141A13]/10 px-3 py-1.5 rounded-full shadow-sm">
-            <span className="font-cooper text-lg sm:text-xl text-[#141A13]">
+      {/* First Full Viewport Hero */}
+      <section className="relative z-10 min-h-[100dvh] flex flex-col justify-between px-5 sm:px-8 py-5 sm:py-7 max-w-5xl mx-auto">
+        {/* Minimal Frosted Header */}
+        <header className="flex items-center justify-between gap-3">
+          <div className="inline-flex items-baseline gap-2 rounded-full border border-white/10 bg-white/[0.04] backdrop-blur-md px-3.5 py-1.5">
+            <span className="font-cooper text-sm sm:text-base text-[#BEF264]">
               {EVENT_INFO.orgShort}
             </span>
-            <span className="text-xs sm:text-sm font-bold uppercase tracking-wide text-[#246E29]">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] text-white/85">
               {EVENT_INFO.divisionName}
             </span>
           </div>
@@ -173,10 +172,11 @@ export default function HomePage() {
             href={EVENT_INFO.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-[#141A13]/80 bg-white/70 backdrop-blur-sm border border-[#141A13]/10 px-3 py-1.5 rounded-full hover:bg-white transition"
+            aria-label={`Follow @${EVENT_INFO.instagramHandle} on Instagram`}
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.09] hover:border-emerald-400/35 backdrop-blur-md px-3 py-1.5 text-xs font-medium text-white/75 hover:text-white transition"
           >
             <svg
-              className="h-3.5 w-3.5 text-[#D90D1E]"
+              className="h-3.5 w-3.5 text-[#34D399] shrink-0"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -189,152 +189,174 @@ export default function HomePage() {
               <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
               <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
             </svg>
-            <span className="hidden xs:inline">@{EVENT_INFO.instagramHandle}</span>
+            <span className="hidden sm:inline">@{EVENT_INFO.instagramHandle}</span>
           </a>
         </header>
 
-        {/* Poster Centerpiece & Typographic Title */}
-        <div className="my-auto py-4 flex flex-col items-center text-center">
-          <PosterArtwork className="w-44 h-44 sm:w-60 sm:h-60 mb-1" />
+        {/* Centered Editorial Title Lockup */}
+        <div className="my-auto py-8 flex flex-col items-center text-center">
+          {/* Live Pill */}
+          <div className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/[0.08] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A7F3D0] mb-6">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#BEF264] opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#BEF264]" />
+            </span>
+            <span>Delegate Registration Open</span>
+          </div>
 
-          {/* "Prompting the soul" Poster-Matched Display Lockup */}
-          <h1 className="font-display flex flex-col items-center leading-[0.88] select-none -mt-6 sm:-mt-8 z-10">
-            {/* Uses Gilroy-ExtraBold (800) */}
-            <span className="text-[2.6rem] sm:text-[4rem] font-extrabold text-[#F4EC1B] [text-shadow:_-2px_-2px_0_#141A13,_2px_-2px_0_#141A13,_-2px_2px_0_#141A13,_2px_2px_0_#141A13,_0_5px_0_rgba(20,26,19,0.28)] tracking-tight">
+          {/* Sleek Gradient Typography (No heart, no heavy strokes) */}
+          <h1
+            className="animate-fade-up font-display tracking-[-0.035em] leading-[0.94] select-none"
+            style={{ animationDelay: "80ms" }}
+          >
+            <span className="block text-[3.1rem] sm:text-[5rem] lg:text-[5.8rem] font-bold text-[#F4F7F5]">
               {EVENT_INFO.titleLine1}
             </span>
-
-            {/* Uses Gilroy-Bold (700) */}
-            <span className="-my-1 sm:-my-2 -rotate-3 inline-block bg-[#D90D1E] text-white text-2xl sm:text-3xl font-bold px-4 py-0.5 rounded-sm shadow-md border-2 border-[#F4EC1B]/80">
-              {EVENT_INFO.titleLine2}
-            </span>
-
-            {/* Uses Gilroy-Heavy (900) */}
-            <span className="text-[4.2rem] sm:text-[6.2rem] font-black text-[#D90D1E] [text-shadow:_3px_3px_0_#F4EC1B,_-1px_-1px_0_#7A0712,_0_8px_20px_rgba(0,0,0,0.16)] tracking-tight leading-[0.9]">
-              {EVENT_INFO.titleLine3}
+            <span className="animate-gradient-flow block text-[2.85rem] sm:text-[4.65rem] lg:text-[5.45rem] font-extrabold bg-gradient-to-r from-[#34D399] via-[#BEF264] to-[#6EE7B7] bg-clip-text text-transparent pb-1.5">
+              {EVENT_INFO.titleLine2} {EVENT_INFO.titleLine3}
             </span>
           </h1>
 
-          {/* Exact Date Badge + Time + Venue from Poster */}
-          <div className="mt-6 flex flex-col items-center gap-2.5">
-            <div className="inline-flex items-center gap-2.5 bg-white/85 backdrop-blur-sm border border-[#141A13]/15 px-4 py-2 rounded-2xl shadow-sm">
-              <div className="text-right leading-tight">
-                <p className="text-[11px] font-bold text-[#141A13]/70">
-                  {EVENT_INFO.dateYear}
-                </p>
-                <p className="text-sm font-extrabold text-[#141A13]">
-                  {EVENT_INFO.dateMonth}
-                </p>
-              </div>
+          {/* Subtitle hairline */}
+          <p
+            className="animate-fade-up mt-3 max-w-md text-xs sm:text-sm font-medium text-[#94ABA0] leading-relaxed"
+            style={{ animationDelay: "160ms" }}
+          >
+            Reserve your seat and download your personal QR entry pass for{" "}
+            <span className="text-white/90">
+              the program
+            </span>
+            .
+          </p>
 
-              <span className="bg-[#D90D1E] text-white font-display font-extrabold text-2xl sm:text-3xl px-3 py-1 rounded-xl leading-none shadow-sm">
-                {EVENT_INFO.dateDay}
+          {/* Clean Glass Event Meta Strip */}
+          <div
+            className="animate-fade-up mt-7 w-full max-w-lg rounded-2xl border border-white/10 bg-[#0B1712]/70 backdrop-blur-xl grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/10 overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
+            style={{ animationDelay: "240ms" }}
+          >
+            <div className="flex items-center justify-center gap-2 px-4 py-3 text-xs sm:text-[13px] font-semibold text-white">
+              <Calendar className="h-4 w-4 text-[#BEF264] shrink-0" />
+              <span>
+                {EVENT_INFO.dateDay} {EVENT_INFO.dateMonth}, {EVENT_INFO.weekday}
               </span>
-
-              <div className="text-left leading-tight">
-                <p className="text-xs sm:text-sm font-bold text-[#141A13]">
-                  {EVENT_INFO.weekday}
-                </p>
-                <p className="text-xs sm:text-sm font-extrabold text-[#246E29]">
-                  {EVENT_INFO.time}
-                </p>
-              </div>
             </div>
 
-            <div className="inline-flex items-center gap-1.5 text-lg sm:text-xl font-extrabold tracking-tight text-[#5E0A10]">
-              <MapPin className="h-5 w-5 text-[#D90D1E]" />
+            <div className="flex items-center justify-center gap-2 px-4 py-3 text-xs sm:text-[13px] font-semibold text-white">
+              <Clock className="h-4 w-4 text-[#34D399] shrink-0" />
+              <span>{EVENT_INFO.time}</span>
+            </div>
+
+            <div className="flex items-center justify-center gap-2 px-4 py-3 text-xs sm:text-[13px] font-semibold text-[#DCFCE7]">
+              <MapPin className="h-4 w-4 text-[#BEF264] shrink-0" />
               <span>{EVENT_INFO.venue}</span>
             </div>
           </div>
 
-          {/* Hero CTAs */}
-          <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full max-w-sm sm:max-w-none sm:w-auto">
+          {/* Refined CTAs */}
+          <div
+            className="animate-fade-up mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full max-w-sm sm:max-w-none"
+            style={{ animationDelay: "320ms" }}
+          >
             <button
               type="button"
               onClick={() => scrollToCard("register")}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#D90D1E] hover:bg-[#B80B19] active:scale-[0.99] text-white font-extrabold text-sm sm:text-base px-7 py-3.5 shadow-[0_10px_25px_rgba(217,13,30,0.3)] transition cursor-pointer"
+              className="btn-shimmer inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#10B981] via-[#34D399] to-[#A3E635] hover:brightness-105 active:scale-[0.985] text-[#05110C] font-bold text-sm px-7 py-3.5 shadow-[0_12px_32px_rgba(16,185,129,0.28)] transition cursor-pointer"
             >
-              <UserPlus className="h-5 w-5" />
+              <UserPlus className="h-4 w-4" />
               <span>Register &amp; Get Pass</span>
-              <ArrowDown className="h-4 w-4 animate-bounce" />
+              <ArrowDown className="h-4 w-4" />
             </button>
 
             <button
               type="button"
               onClick={() => scrollToCard("lookup")}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white/90 hover:bg-white border border-[#141A13]/15 text-[#141A13] font-bold text-sm px-5 py-3.5 shadow-sm transition cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] hover:border-emerald-400/40 backdrop-blur-md text-white font-semibold text-sm px-6 py-3.5 transition cursor-pointer"
             >
-              <QrCode className="h-4 w-4 text-[#246E29]" />
-              <span>Download Saved Ticket</span>
+              <QrCode className="h-4 w-4 text-[#BEF264]" />
+              <span>Get Saved Ticket</span>
             </button>
           </div>
         </div>
 
-        <div className="text-center text-[11px] font-bold uppercase tracking-[0.2em] text-[#141A13]/45">
-          Scroll for Registration
+        {/* Subtle Bottom Scroll Cue */}
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={() => scrollToCard("register")}
+            className="text-[11px] font-medium uppercase tracking-[0.22em] text-white/35 hover:text-[#BEF264] transition cursor-pointer"
+          >
+            Scroll to register
+          </button>
         </div>
       </section>
 
-      {/* Second Section: Registration & Existing Pass Lookup Card */}
+      {/* Hairline Divider */}
+      <div className="relative z-10 max-w-5xl mx-auto px-5">
+        <div className="h-px bg-gradient-to-r from-transparent via-emerald-400/35 to-transparent" />
+      </div>
+
+      {/* Registration & Existing Ticket Lookup Section */}
       <section
         ref={cardRef}
-        className="relative z-10 px-4 sm:px-6 py-14 sm:py-20 bg-gradient-to-b from-transparent via-[#E5ECD9]/80 to-[#DCE8C8]/90"
+        className="relative z-10 px-4 sm:px-6 py-16 sm:py-24"
       >
-        <div className="max-w-lg mx-auto rounded-3xl border-2 border-[#141A13]/12 bg-white/95 backdrop-blur-md shadow-[0_24px_60px_rgba(20,26,19,0.12)] overflow-hidden">
-          {/* Top Accent Bar */}
-          <div className="h-2 w-full bg-gradient-to-r from-[#2F8F36] via-[#D9EB26] to-[#D90D1E]" />
+        <div className="max-w-lg mx-auto rounded-3xl border border-white/10 bg-[#0B1712]/80 backdrop-blur-xl shadow-[0_30px_80px_rgba(0,0,0,0.6)] overflow-hidden">
+          {/* Top Emerald-Lime Hairline */}
+          <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#34D399] to-transparent" />
 
-          {/* Tabs */}
-          <div className="grid grid-cols-2 border-b border-[#141A13]/10 bg-[#F6F9F2]">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab("register");
-                setLookupError("");
-              }}
-              className={`flex items-center justify-center gap-2 py-3.5 text-sm font-bold transition cursor-pointer ${
-                activeTab === "register"
-                  ? "bg-white text-[#D90D1E] border-b-2 border-[#D90D1E]"
-                  : "text-[#141A13]/60 hover:text-[#141A13]"
-              }`}
-            >
-              <UserPlus className="h-4 w-4" />
-              <span>New Registration</span>
-            </button>
+          {/* Recessed Pill Tab Switcher */}
+          <div className="p-4 sm:p-5 pb-0">
+            <div className="grid grid-cols-2 gap-1 rounded-2xl bg-black/35 p-1 border border-white/[0.06]">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("register");
+                  setLookupError("");
+                }}
+                className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs sm:text-sm font-semibold transition cursor-pointer ${
+                  activeTab === "register"
+                    ? "bg-gradient-to-r from-[#10B981]/25 to-[#A3E635]/20 text-[#ECFCCB] border border-emerald-400/30 shadow-sm"
+                    : "text-white/55 hover:text-white/85 border border-transparent"
+                }`}
+              >
+                <UserPlus className="h-4 w-4" />
+                <span>New Registration</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab("lookup");
-                setFormError("");
-                setExistingPassId(null);
-              }}
-              className={`flex items-center justify-center gap-2 py-3.5 text-sm font-bold transition cursor-pointer ${
-                activeTab === "lookup"
-                  ? "bg-white text-[#246E29] border-b-2 border-[#246E29]"
-                  : "text-[#141A13]/60 hover:text-[#141A13]"
-              }`}
-            >
-              <QrCode className="h-4 w-4" />
-              <span>Get My Ticket</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("lookup");
+                  setFormError("");
+                  setExistingPassId(null);
+                }}
+                className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs sm:text-sm font-semibold transition cursor-pointer ${
+                  activeTab === "lookup"
+                    ? "bg-gradient-to-r from-[#10B981]/25 to-[#A3E635]/20 text-[#ECFCCB] border border-emerald-400/30 shadow-sm"
+                    : "text-white/55 hover:text-white/85 border border-transparent"
+                }`}
+              >
+                <QrCode className="h-4 w-4" />
+                <span>Get My Ticket</span>
+              </button>
+            </div>
           </div>
 
           <div className="p-6 sm:p-8">
             {activeTab === "register" ? (
               <form onSubmit={handleRegister} className="space-y-4">
-                <div className="text-center mb-4">
-                  <h2 className="font-display text-2xl font-extrabold text-[#141A13]">
+                <div className="mb-5">
+                  <h2 className="font-display text-2xl font-bold tracking-tight text-white">
                     Delegate Registration
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#141A13]/65 mt-1">
-                    Fill in your details to generate your unique QR entry ticket.
+                  <p className="text-xs sm:text-sm text-[#8FA69B] mt-1">
+                    Enter your details to generate your unique QR entry ticket.
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#141A13]/75 mb-1.5">
-                    Name
+                  <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9EB5AA] mb-1.5">
+                    Full Name
                   </label>
                   <input
                     type="text"
@@ -342,16 +364,16 @@ export default function HomePage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Enter your full name"
-                    className="w-full rounded-xl border border-[#141A13]/20 bg-[#F8FAF5] px-4 py-3 text-sm font-medium text-[#141A13] placeholder:text-[#141A13]/35 focus:border-[#2F8F36] focus:ring-2 focus:ring-[#2F8F36]/20 focus:outline-none"
+                    className="w-full rounded-xl border border-white/10 bg-black/35 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:border-[#34D399]/70 focus:ring-2 focus:ring-[#34D399]/20 focus:outline-none transition"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#141A13]/75 mb-1.5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9EB5AA] mb-1.5">
                     Mobile Number
                   </label>
                   <div className="relative flex items-center">
-                    <span className="absolute left-3.5 text-sm font-bold text-[#246E29] select-none">
+                    <span className="absolute left-3.5 text-sm font-semibold text-[#34D399] select-none">
                       +91
                     </span>
                     <input
@@ -366,26 +388,34 @@ export default function HomePage() {
                         if (existingPassId) setExistingPassId(null);
                       }}
                       placeholder="10-digit mobile number"
-                      className="w-full rounded-xl border border-[#141A13]/20 bg-[#F8FAF5] pl-12 pr-4 py-3 text-sm font-semibold tracking-wider text-[#141A13] placeholder:text-[#141A13]/35 placeholder:tracking-normal focus:border-[#2F8F36] focus:ring-2 focus:ring-[#2F8F36]/20 focus:outline-none"
+                      className="w-full rounded-xl border border-white/10 bg-black/35 pl-12 pr-4 py-3 text-sm font-medium tracking-wider text-white placeholder:text-white/30 placeholder:tracking-normal focus:border-[#34D399]/70 focus:ring-2 focus:ring-[#34D399]/20 focus:outline-none transition"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#141A13]/75 mb-1.5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9EB5AA] mb-1.5">
                     Sector
                   </label>
                   <select
                     required
                     value={sector}
                     onChange={(e) => setSector(e.target.value)}
-                    className="w-full rounded-xl border border-[#141A13]/20 bg-[#F8FAF5] px-4 py-3 text-sm font-medium text-[#141A13] focus:border-[#2F8F36] focus:ring-2 focus:ring-[#2F8F36]/20 focus:outline-none"
+                    className="w-full rounded-xl border border-white/10 bg-black/35 px-4 py-3 text-sm text-white focus:border-[#34D399]/70 focus:ring-2 focus:ring-[#34D399]/20 focus:outline-none transition"
                   >
-                    <option value="" disabled>
+                    <option
+                      value=""
+                      disabled
+                      className="bg-[#0B1712] text-white/50"
+                    >
                       Select your Sector
                     </option>
                     {SECTORS.map((sec) => (
-                      <option key={sec} value={sec}>
+                      <option
+                        key={sec}
+                        value={sec}
+                        className="bg-[#0B1712] text-[#F4F7F5]"
+                      >
                         {sec}
                       </option>
                     ))}
@@ -393,17 +423,21 @@ export default function HomePage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#141A13]/75 mb-1.5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9EB5AA] mb-1.5">
                     Designation
                   </label>
                   <select
                     required
                     value={designation}
                     onChange={(e) => setDesignation(e.target.value)}
-                    className="w-full rounded-xl border border-[#141A13]/20 bg-[#F8FAF5] px-4 py-3 text-sm font-medium text-[#141A13] focus:border-[#2F8F36] focus:ring-2 focus:ring-[#2F8F36]/20 focus:outline-none"
+                    className="w-full rounded-xl border border-white/10 bg-black/35 px-4 py-3 text-sm text-white focus:border-[#34D399]/70 focus:ring-2 focus:ring-[#34D399]/20 focus:outline-none transition"
                   >
                     {DESIGNATIONS.map((des) => (
-                      <option key={des} value={des}>
+                      <option
+                        key={des}
+                        value={des}
+                        className="bg-[#0B1712] text-[#F4F7F5]"
+                      >
                         {des}
                       </option>
                     ))}
@@ -411,16 +445,16 @@ export default function HomePage() {
                 </div>
 
                 {formError && (
-                  <div className="rounded-xl border border-rose-300 bg-rose-50 p-3.5 text-xs sm:text-sm text-rose-800 space-y-2.5">
+                  <div className="rounded-xl border border-rose-400/30 bg-rose-500/10 p-3.5 text-xs sm:text-sm text-rose-100 space-y-2.5">
                     <div className="flex items-start gap-2">
-                      <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+                      <AlertCircle className="h-4 w-4 text-rose-300 shrink-0 mt-0.5" />
                       <span>{formError}</span>
                     </div>
                     {existingPassId && (
                       <button
                         type="button"
                         onClick={() => navigate(`/pass/${existingPassId}`)}
-                        className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#246E29] text-white py-2 text-xs font-bold hover:opacity-95 transition cursor-pointer"
+                        className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white py-2 text-xs font-semibold transition cursor-pointer"
                       >
                         <span>Open My Existing QR Pass</span>
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -432,16 +466,16 @@ export default function HomePage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#D90D1E] hover:bg-[#B80B19] disabled:opacity-60 text-white font-extrabold py-3.5 text-sm sm:text-base shadow-lg transition cursor-pointer"
+                  className="btn-shimmer w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#10B981] via-[#34D399] to-[#A3E635] hover:brightness-105 disabled:opacity-60 text-[#05110C] font-bold py-3.5 text-sm shadow-[0_10px_28px_rgba(16,185,129,0.24)] transition cursor-pointer"
                 >
                   {submitting ? (
                     <>
-                      <Loader2 className="h-5 w-5 animate-spin" />
+                      <Loader2 className="h-4 w-4 animate-spin" />
                       <span>Generating QR Ticket...</span>
                     </>
                   ) : (
                     <>
-                      <QrCode className="h-5 w-5" />
+                      <QrCode className="h-4 w-4" />
                       <span>Register &amp; Get QR Pass</span>
                     </>
                   )}
@@ -449,25 +483,25 @@ export default function HomePage() {
               </form>
             ) : (
               <form onSubmit={handleLookup} className="space-y-4">
-                <div className="text-center mb-4">
-                  <div className="h-11 w-11 rounded-2xl bg-[#EBF5E6] border border-[#2F8F36]/25 flex items-center justify-center text-[#246E29] mx-auto mb-3">
+                <div className="mb-5">
+                  <div className="h-11 w-11 rounded-2xl bg-emerald-400/10 border border-emerald-400/25 flex items-center justify-center text-[#BEF264] mb-3.5">
                     <Smartphone className="h-5 w-5" />
                   </div>
-                  <h2 className="font-display text-2xl font-extrabold text-[#141A13]">
-                    Download Your Ticket
+                  <h2 className="font-display text-2xl font-bold tracking-tight text-white">
+                    Retrieve Your Ticket
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#141A13]/65 mt-1">
-                    Enter your registered mobile number to view and download
-                    your QR pass.
+                  <p className="text-xs sm:text-sm text-[#8FA69B] mt-1">
+                    Enter your registered mobile number to view and download your
+                    QR pass.
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#141A13]/75 mb-1.5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9EB5AA] mb-1.5">
                     Registered Mobile Number
                   </label>
                   <div className="relative flex items-center">
-                    <span className="absolute left-3.5 text-sm font-bold text-[#246E29] select-none">
+                    <span className="absolute left-3.5 text-sm font-semibold text-[#34D399] select-none">
                       +91
                     </span>
                     <input
@@ -483,14 +517,14 @@ export default function HomePage() {
                         if (lookupError) setLookupError("");
                       }}
                       placeholder="10-digit mobile number"
-                      className="w-full rounded-xl border border-[#141A13]/20 bg-[#F8FAF5] pl-12 pr-4 py-3 text-sm font-semibold tracking-wider text-[#141A13] placeholder:text-[#141A13]/35 placeholder:tracking-normal focus:border-[#2F8F36] focus:ring-2 focus:ring-[#2F8F36]/20 focus:outline-none"
+                      className="w-full rounded-xl border border-white/10 bg-black/35 pl-12 pr-4 py-3 text-sm font-medium tracking-wider text-white placeholder:text-white/30 placeholder:tracking-normal focus:border-[#34D399]/70 focus:ring-2 focus:ring-[#34D399]/20 focus:outline-none transition"
                     />
                   </div>
                 </div>
 
                 {lookupError && (
-                  <div className="flex items-start gap-2 rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs sm:text-sm text-rose-800">
-                    <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+                  <div className="flex items-start gap-2 rounded-xl border border-rose-400/30 bg-rose-500/10 p-3 text-xs sm:text-sm text-rose-100">
+                    <AlertCircle className="h-4 w-4 text-rose-300 shrink-0 mt-0.5" />
                     <span>{lookupError}</span>
                   </div>
                 )}
@@ -498,16 +532,16 @@ export default function HomePage() {
                 <button
                   type="submit"
                   disabled={lookupLoading}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#246E29] hover:bg-[#1B551F] disabled:opacity-60 text-white font-extrabold py-3.5 text-sm sm:text-base shadow-lg transition cursor-pointer"
+                  className="btn-shimmer w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#10B981] via-[#34D399] to-[#A3E635] hover:brightness-105 disabled:opacity-60 text-[#05110C] font-bold py-3.5 text-sm shadow-[0_10px_28px_rgba(16,185,129,0.24)] transition cursor-pointer"
                 >
                   {lookupLoading ? (
                     <>
-                      <Loader2 className="h-5 w-5 animate-spin" />
+                      <Loader2 className="h-4 w-4 animate-spin" />
                       <span>Finding Pass...</span>
                     </>
                   ) : (
                     <>
-                      <QrCode className="h-5 w-5" />
+                      <QrCode className="h-4 w-4" />
                       <span>Open My Ticket</span>
                     </>
                   )}
@@ -518,23 +552,23 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Footer matching poster contact details */}
-      <footer className="relative z-10 border-t border-[#141A13]/10 bg-[#EEF2E9]/90 py-6 px-5 sm:px-8">
-        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#141A13]/70">
-          <div className="flex items-baseline gap-1.5">
-            <span className="font-cooper text-base text-[#141A13]">
+      {/* Clean Minimal Footer */}
+      <footer className="relative z-10 border-t border-white/[0.08] py-7 px-5 sm:px-8">
+        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8FA69B]">
+          <div className="flex items-baseline gap-2">
+            <span className="font-cooper text-sm text-[#BEF264]">
               {EVENT_INFO.orgShort}
             </span>
-            <span className="font-extrabold uppercase tracking-wider text-[#141A13]">
+            <span className="font-semibold uppercase tracking-[0.12em] text-white/80">
               {EVENT_INFO.divisionName}
             </span>
           </div>
 
           <a
             href={`mailto:${EVENT_INFO.email}`}
-            className="inline-flex items-center gap-1.5 font-medium hover:text-[#141A13] transition"
+            className="inline-flex items-center gap-1.5 hover:text-white transition"
           >
-            <Mail className="h-3.5 w-3.5 text-[#D90D1E]" />
+            <Mail className="h-3.5 w-3.5 text-[#34D399] shrink-0" />
             <span>{EVENT_INFO.email}</span>
           </a>
         </div>

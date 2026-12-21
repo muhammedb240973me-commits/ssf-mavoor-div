@@ -13,6 +13,7 @@ export const EVENT_INFO = {
   email: "ssfmavoordivision@gmail.com",
   instagramHandle: "ssfmavoordivision",
   instagramUrl: "https://instagram.com/ssfmavoordivision",
+  programName: "Prompting the Soul",
 };
 
 // Update these 6 names to your exact sectors
