@@ -8,7 +8,7 @@ export const EVENT_INFO = {
   dateMonth: "December",
   dateYear: "2026",
   weekday: "Friday",
-  time: "6:45 PM",
+  time: "6:00 PM",
   venue: "Cherupa",
   email: "ssfmavoordivision@gmail.com",
   instagramHandle: "ssfmavoordivision",
