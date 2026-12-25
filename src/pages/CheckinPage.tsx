@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { Html5Qrcode } from "html5-qrcode";
 import { supabase, type Delegate } from "../lib/supabase";
 import { EVENT_INFO } from "../lib/eventData";
+import { UserPlus } from "lucide-react";
+import ManualEntryModal from "../components/ManualEntryModal";
 import {
   Camera,
   CameraOff,
@@ -49,6 +51,7 @@ export default function CheckinPage() {
     "ALL" | "PENDING" | "CHECKED_IN"
   >("ALL");
   const [processingId, setProcessingId] = useState<string | null>(null);
+  const [showManualEntry, setShowManualEntry] = useState(false);
 
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraStarting, setCameraStarting] = useState(false);
@@ -176,6 +179,7 @@ export default function CheckinPage() {
     setUserId("");
     setPassword("");
     setScanFeedback(null);
+    setShowManualEntry(false);
   };
 
   const processScan = useCallback(
@@ -333,6 +337,34 @@ export default function CheckinPage() {
       setProcessingId(null);
     }
   };
+
+  const handleManualAdded = useCallback(
+    (record: Delegate, isExisting?: boolean) => {
+      setDelegates((prev) =>
+        isExisting || prev.some((d) => d.id === record.id)
+          ? prev.map((d) => (d.id === record.id ? record : d))
+          : [record, ...prev]
+      );
+
+      if (record.is_checked_in) {
+        playBeep("success");
+        setScanFeedback({
+          type: "success",
+          title: isExisting
+            ? `Checked In: ${record.name}`
+            : `Walk-in Added & Checked In: ${record.name}`,
+          subtitle: `${record.designation} • ${record.sector} (${record.mobile})`,
+        });
+      } else {
+        setScanFeedback({
+          type: "success",
+          title: `Walk-in Added: ${record.name}`,
+          subtitle: `${record.designation} • ${record.sector} (${record.mobile})`,
+        });
+      }
+    },
+    [playBeep]
+  );
 
   const stats = useMemo(() => {
     const total = delegates.length;
@@ -637,6 +669,14 @@ export default function CheckinPage() {
               >
                 <RefreshCw className={`h-4 w-4 ${loadingData ? "animate-spin" : ""}`} />
               </button>
+              <button
+                type="button"
+                onClick={() => setShowManualEntry(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#246E29] hover:bg-[#1B551F] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-sm transition shrink-0 cursor-pointer"
+              >
+                <UserPlus className="h-4 w-4" />
+                <span>Add Walk-in</span>
+              </button>
             </div>
           </section>
 
@@ -729,6 +769,13 @@ export default function CheckinPage() {
             </table>
           </section>
         </main>
+      )}
+
+      {authed && showManualEntry && (
+        <ManualEntryModal
+          onClose={() => setShowManualEntry(false)}
+          onAdded={handleManualAdded}
+        />
       )}
     </div>
   );
